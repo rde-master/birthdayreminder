@@ -66,14 +66,9 @@ Für [Termix](https://github.com/Termix-SSH/Termix) liegen zwei fertige Snippets
 - **Geburtstagserinnerung installieren**: lädt die App, aktiviert sie, legt fehlende Zugriffsgruppen an und weist ihnen die Rechte zu (siehe [Zugriffsrechte](#zugriffsrechte))
 - **Geburtstagserinnerung aktualisieren**: holt den aktuellen Stand und führt offene Migrationen aus
 
-Datei herunterladen und in Termix unter **Snippets → Import** einlesen, die Snippets landen im Ordner „Nextcloud". Beim Ausführen fragt Termix nach dem Ziel:
+Datei herunterladen und in Termix unter **Snippets → Import** einlesen (bei einer neuen Fassung mit Überschreiben), die Snippets landen im Ordner „Nextcloud".
 
-| Eingabe | Bedeutung | Voraussetzung auf dem Host |
-|---|---|---|
-| Absoluter Pfad, z.B. `/var/www/nextcloud` | direkt installierte Nextcloud | `git`, Root- oder `sudo`-Rechte |
-| Container-Name, z.B. `nextcloud-app-1` | offizielles Nextcloud-Docker-Image (Debian-Basis) | `curl`, Zugriff auf `docker` |
-
-Beide Snippets laden den Branch `main` von GitHub. Im Docker-Modus wird das App-Verzeichnis beim Update komplett ersetzt, eigene Änderungen darin gehen verloren.
+Vor dem Ausführen im Terminal ins **Nextcloud-Stammverzeichnis** wechseln (dort, wo `occ` liegt). Nötig sind `git` und Root- oder `sudo`-Rechte (oder eine Anmeldung als Webserver-Benutzer). Beide Snippets laden den Branch `main` von GitHub.
 
 ## Einrichtung
 
