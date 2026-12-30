@@ -29,7 +29,7 @@ Die Mitgliederdaten (Vorname, Nachname, Geburtsdatum, E-Mail, Deaktiviert-Schalt
 
 ## Voraussetzungen
 
-- Nextcloud ≥ 28
+- Nextcloud 28 bis 35
 - SSH- bzw. `occ`-Zugriff für Installation und Konfiguration
 
 ## Installation
@@ -58,6 +58,22 @@ php occ app:enable birthdayreminder
 Bestehende Daten und Einstellungen (Mitglieder, Empfänger, Vorlaufzeiten, Vorlagen, Zeitplan, Zugriffsgruppen-Zuordnung) bleiben beim Update erhalten — `app:disable`/`app:enable` löscht nichts, sondern prüft nur, ob eine der Migrationen unter `lib/Migration/` noch aussteht und führt sie aus.
 
 Empfehlenswert vor größeren Updates: ein Datenbank-Backup der Nextcloud-Instanz (Standard-Nextcloud-Praxis, nicht app-spezifisch). Bei Datenbank-Problemen nach einem Update hilft `php occ app:disable birthdayreminder` als erster Schritt, um die App vorübergehend aus dem Cron/Seitenaufbau zu nehmen, ohne Daten zu verlieren.
+
+## Termix-Snippets
+
+Für [Termix](https://github.com/Termix-SSH/Termix) liegen zwei fertige Snippets in [docs/termix/birthdayreminder-snippets.json](docs/termix/birthdayreminder-snippets.json):
+
+- **Geburtstagserinnerung installieren**: lädt die App, aktiviert sie, legt fehlende Zugriffsgruppen an und weist ihnen die Rechte zu (siehe [Zugriffsrechte](#zugriffsrechte))
+- **Geburtstagserinnerung aktualisieren**: holt den aktuellen Stand und führt offene Migrationen aus
+
+Datei herunterladen und in Termix unter **Snippets → Import** einlesen, die Snippets landen im Ordner „Nextcloud". Beim Ausführen fragt Termix nach dem Ziel:
+
+| Eingabe | Bedeutung | Voraussetzung auf dem Host |
+|---|---|---|
+| Absoluter Pfad, z.B. `/var/www/nextcloud` | direkt installierte Nextcloud | `git`, Root- oder `sudo`-Rechte |
+| Container-Name, z.B. `nextcloud-app-1` | offizielles Nextcloud-Docker-Image (Debian-Basis) | `curl`, Zugriff auf `docker` |
+
+Beide Snippets laden den Branch `main` von GitHub. Im Docker-Modus wird das App-Verzeichnis beim Update komplett ersetzt, eigene Änderungen darin gehen verloren.
 
 ## Einrichtung
 
@@ -109,6 +125,8 @@ Abgleich-Logik bei jedem Import (CSV wie Kontakte) — zuerst per **E-Mail-Adres
 - **bekannter Eintrag, Daten geändert** → Mitglied wird aktualisiert
 - **bekannter Eintrag, keine Änderung** → nichts passiert
 - **bekannter Eintrag fehlt in der Quelle** → Mitglied wird deaktiviert, Bemerkung „Deaktiviert da bei Import nicht mehr vorhanden" wird ergänzt
+
+Enthält die Quelle keinen einzigen gültigen Eintrag (z.B. falsche Spaltenzuordnung), bricht der Import ab, ohne etwas zu ändern.
 
 Ein bereits deaktiviertes Mitglied wird **nicht automatisch wieder aktiviert**, nur weil es wieder auftaucht — das bleibt bewusst eine manuelle Entscheidung auf der Mitgliederseite.
 

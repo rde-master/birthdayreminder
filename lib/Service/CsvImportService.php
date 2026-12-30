@@ -89,6 +89,13 @@ final class CsvImportService {
      * @return array{inserted: int, updated: int, unchanged: int, disabled: int, errors: list<string>}
      */
     public function applyParsedRows(array $parsedRows, array $errors = []): array {
+        // Without this guard, a wrong column mapping or an empty source would
+        // count as "every member is missing" and disable the whole registry.
+        if (empty($parsedRows)) {
+            $errors[] = 'Keine gültigen Einträge gefunden, es wurde nichts geändert.';
+            return ['inserted' => 0, 'updated' => 0, 'unchanged' => 0, 'disabled' => 0, 'errors' => $errors];
+        }
+
         $existingMembers = array_map(self::entityToPlanArray(...), $this->memberMapper->findAll());
         $plan = $this->planner->plan($existingMembers, $parsedRows);
 

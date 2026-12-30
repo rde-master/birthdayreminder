@@ -137,6 +137,13 @@ class MembersApiController extends Controller {
      */
     #[AuthorizedAdminSetting(settings: MemberAreaAccess::class)]
     public function importMembers(string $csvContent, array $mapping, ?string $delimiter = null): JSONResponse {
+        foreach (['firstName', 'lastName', 'birthdate'] as $field) {
+            if (!is_string($mapping[$field] ?? null) || $mapping[$field] === '') {
+                return new JSONResponse(['error' => 'Bitte Spalten für Vorname, Nachname und Geburtsdatum zuordnen'], 400);
+            }
+        }
+        $mapping['email'] = is_string($mapping['email'] ?? null) ? $mapping['email'] : '';
+
         $delimiter = $delimiter !== null && $delimiter !== '' ? $delimiter : $this->csvParser->guessDelimiter($csvContent);
         $result = $this->csvImportService->import($csvContent, $delimiter, $mapping);
         return new JSONResponse($result);

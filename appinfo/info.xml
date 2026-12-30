@@ -5,7 +5,7 @@
     <name>Geburtstagserinnerung</name>
     <summary>Erinnerungs- und Glückwunsch-Mails zu Geburtstagen, verwaltet in einem eigenen Mitgliederregister mit CSV- und Kontakte-Import/-Export.</summary>
     <description><![CDATA[Eigenes Mitgliederregister (Vorname, Nachname, Geburtsdatum, E-Mail, Deaktiviert-Schalter) mit CSV- und Kontakte-Import, der neue Mitglieder anlegt, geänderte aktualisiert und beim Import fehlende automatisch deaktiviert. Verschickt zu frei konfigurierbaren Vorlaufzeiten Erinnerungs-Mails an Verantwortliche sowie eine Glückwunsch-Mail an das Mitglied selbst. Zeigt außerdem die nächsten anstehenden Geburtstage als Dashboard-Widget.]]></description>
-    <version>0.14.1</version>
+    <version>0.14.2</version>
     <licence>agpl</licence>
     <author>rde-master</author>
     <namespace>BirthdayReminder</namespace>
@@ -17,6 +17,19 @@
     <background-jobs>
         <job>OCA\BirthdayReminder\BackgroundJob\DailyReminderJob</job>
     </background-jobs>
+    <repair-steps>
+        <!--
+        "install" is needed because Nextcloud skips postSchemaChange() of all
+        migrations on a fresh install. "post-migration" repairs existing
+        installations that never got the groups for that reason.
+        -->
+        <post-migration>
+            <step>OCA\BirthdayReminder\Migration\CreateAccessGroups</step>
+        </post-migration>
+        <install>
+            <step>OCA\BirthdayReminder\Migration\CreateAccessGroups</step>
+        </install>
+    </repair-steps>
     <!--
     No static <navigations> entry: the top-nav link is registered dynamically
     in Application::boot(), and only for users who are a Nextcloud admin or a
